@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Treino Belle - Março</title>
+    <style>
+        :root { --primary: #ff66b2; --bg: #121212; --card: #1e1e1e; --text: #ffffff; }
+        body { 
+            font-family: -apple-system, system-ui, sans-serif; 
+            background: var(--bg); color: var(--text); 
+            margin: 0; padding: 15px; -webkit-tap-highlight-color: transparent; 
+        }
+        h1 { font-size: 1.1rem; color: var(--primary); text-align: center; text-transform: uppercase; margin-bottom: 5px; }
+        p.periodo { text-align: center; font-size: 0.8rem; color: #888; margin-bottom: 20px; }
+        
+        .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        
+        .btn-treino { 
+            background: var(--card); border: 2px solid var(--primary); 
+            color: white; padding: 12px; border-radius: 12px; 
+            cursor: pointer; text-align: center; font-weight: bold;
+            display: flex; flex-direction: column; align-items: center;
+            touch-action: manipulation;
+        }
+        .btn-treino span { font-size: 0.7rem; color: #aaa; margin-top: 4px; font-weight: normal; }
+
+        .exercicio-card { 
+            background: var(--card); margin-bottom: 12px; padding: 15px; 
+            border-radius: 10px; border-left: 5px solid var(--primary); 
+        }
+        .header-ex { font-weight: bold; margin-bottom: 8px; color: var(--primary); font-size: 0.95rem; }
+        .detalhes { font-size: 0.85rem; color: #ccc; line-height: 1.5; }
+        .metodo { color: #ff4444; font-weight: bold; font-size: 0.8rem; text-transform: uppercase; display: block; margin-top: 5px; }
+        .done { opacity: 0.3; border-left-color: #555; text-decoration: line-through; }
+    </style>
+</head>
+<body>
+
+<h1>Treino Belle - Avançado</h1>
+<p class="periodo">Planilha: 01/02 a 08/03</p>
+
+<div class="menu">
+    <div class="btn-treino" onclick="showTreino('A')">TREINO A <span>Glúteo/Post.</span></div>
+    <div class="btn-treino" onclick="showTreino('B')">TREINO B <span>Ombro/Tríceps</span></div>
+    <div class="btn-treino" onclick="showTreino('C')">TREINO C <span>Quadríceps</span></div>
+    <div class="btn-treino" onclick="showTreino('D')">TREINO D <span>Costas/Bíceps</span></div>
+    <div class="btn-treino" onclick="showTreino('E')">TREINO E <span>Glúteo</span></div>
+</div>
+
+<div id="treino-content"></div>
+
+<script>
+const treinos = {
+    'A': { musculo: "Ênfase Glúteo e Posterior", exs: [
+        { n: "01-Mobilidade", s: 1, r: "Ver Vídeo", d: "-", m: "Preparação" },
+        { n: "02-Elevação Pélvica + 03-Agachamento Barra Livre", s: 4, r: "12 / 10", d: "1:30 min", m: "Supersérie" },
+        { n: "04-Agachamento Unilateral Smith (Step frente)", s: 3, r: "12 (cada)", d: "2 min", m: "Tradicional" },
+        { n: "05-Leg Press 45° (Pernas Abduzidas)", s: 5, r: "10 (até embaixo)", d: "1:30 min", m: "Tradicional" },
+        { n: "06-Stiff com Halteres", s: 4, r: "10", d: "2 min", m: "Tradicional" },
+        { n: "07-Cadeira Abdutora", s: 3, r: "12 (Segura 3s aberta)", d: "2 min", m: "Isometria" },
+        { n: "08-Flexão Plantar Leg Press", s: 3, r: "20", d: "1:30 min", m: "Tradicional" }
+    ]},
+    'B': { musculo: "Ombro e Tríceps", exs: [
+        { n: "01-Flexão de Ombros com Halteres", s: 4, r: "12", d: "1:30 min", m: "Tradicional" },
+        { n: "02-Desenvolvimento Aberto com Halteres", s: 3, r: "8 + Drop 8", d: "1:30 min", m: "Drop Set" },
+        { n: "03-Abdução de Ombros Cross Unilateral + 04-Remada Alta Cross", s: 3, r: "12 (cada) / 10", d: "1:30 min", m: "Supersérie" },
+        { n: "05-Crucifixo Invertido Máquina + 06-Tríceps Francês Halter", s: 4, r: "12 / 10", d: "2 min", m: "Supersérie" },
+        { n: "07-Tríceps Barra Reta no Cross", s: 3, r: "10 + Desc. 5s + 8", d: "1 min", m: "Rest Pause" },
+        { n: "08-Abdominal na Máquina", s: 5, r: "20", d: "1:30 min", m: "Tradicional" }
+    ]},
+    'C': { musculo: "Ênfase Quadríceps", exs: [
+        { n: "01-Mobilidade", s: 1, r: "Ver Vídeo", d: "-", m: "Preparação" },
+        { n: "02-Agachamento Smith Pernas Paralelas", s: 4, r: "12", d: "1:30 min", m: "Tradicional" },
+        { n: "03-Agachamento Búlgaro no Smith", s: 4, r: "12 (cada)", d: "1:30 min", m: "Tradicional" },
+        { n: "04-Leg Press 45° + 05-Agachamento Halter (Calcanhar elevado)", s: 3, r: "10+10s Iso / 15", d: "2 min", m: "Isometria / Supersérie" },
+        { n: "06-Cadeira Adutora", s: 4, r: "12 (Lentas)", d: "1 min", m: "Super Slow" }
+    ]},
+    'D': { musculo: "Ênfase Costas e Bíceps", exs: [
+        { n: "01-Puxada Aberta Corda + 02-Extensão Ombros Corda", s: 4, r: "12 / 12 (Segura 2s)", d: "1 min", m: "Supersérie / Isometria" },
+        { n: "03-Puxada Aberta no Pulley", s: 4, r: "10", d: "1:30 min", m: "Tradicional" },
+        { n: "04-Remada Aberta na Máquina", s: 3, r: "10", d: "2 min", m: "Tradicional" },
+        { n: "05-Rosca Bíceps Cross Barra Reta", s: 3, r: "6 + Drop 8 + Drop 10", d: "1:30 min", m: "Drop Set" },
+        { n: "06-Rosca Bíceps Neutra com Halteres", s: 3, r: "12", d: "1 min", m: "Tradicional" }
+    ]},
+    'E': { musculo: "Ênfase Glúteo", exs: [
+        { n: "01-Agachamento Sumô com Halteres", s: 4, r: "8 + Desc. 10s + 10", d: "1:30 min", m: "Rest Pause" },
+        { n: "02-Agachamento Unilateral Halter (2 Steps)", s: 3, r: "10 (cada)", d: "1:30 min", m: "Tradicional" },
+        { n: "03-Mesa Flexora", s: 4, r: "10 (Pesadas)", d: "1:30 min", m: "Tradicional" },
+        { n: "04-Leg Press Unilateral", s: 3, r: "10 (cada)", d: "2 min", m: "Tradicional" },
+        { n: "05-Extensão de Quadril Perna Estendida", s: 5, r: "10 (cada)", d: "1:30 min", m: "Tradicional" }
+    ]}
+};
+
+function showTreino(id) {
+    const t = treinos[id];
+    let html = `<h2 style="color:var(--primary); text-align:center; font-size: 1rem;">${t.musculo}</h2>`;
+    
+    t.exs.forEach((ex) => {
+        html += `
+            <div class="exercicio-card" onclick="this.classList.toggle('done')">
+                <div class="header-ex">${ex.n}</div>
+                <div class="detalhes">
+                    Séries: <strong>${ex.s}</strong> | Reps: <strong>${ex.r}</strong><br>
+                    Descanso: <strong>${ex.d}</strong>
+                    <span class="metodo">Método: ${ex.m}</span>
+                </div>
+            </div>
+        `;
+    });
+    
+    document.getElementById('treino-content').innerHTML = html;
+    window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
